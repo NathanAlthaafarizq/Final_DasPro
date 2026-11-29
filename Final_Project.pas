@@ -268,6 +268,95 @@ begin
   until selesai30;
 end;
 
+// William Winston - 261401036
+Procedure AnalisisDanLaporan(var P : data; var T : daftar; n : longint);
+var
+  i, terbesar : longint;
+  totalKeluar, totalKebutuhan, totalKeinginan, saldoAkhir : longint;
+  katTotal : array[1..4] of longint;
+begin
+  totalKeluar := 0;
+  totalKebutuhan := 0;
+  totalKeinginan := 0;
+  for i := 1 to 4 do katTotal[i] := 0;
+
+  for i := 1 to n do
+  begin
+    totalKeluar := totalKeluar + T[i].nominal;
+    katTotal[T[i].kategori] := katTotal[T[i].kategori] + T[i].nominal;
+    if T[i].keinginan then
+      totalKeinginan := totalKeinginan + T[i].nominal
+    else
+      totalKebutuhan := totalKebutuhan + T[i].nominal;
+  end;
+
+  saldoAkhir := (P.saldo_awal + P.pemasukan) - totalKeluar;
+
+  terbesar := 1;
+  for i := 2 to 4 do
+    if katTotal[i] > katTotal[terbesar] then terbesar := i;
+
+  Garis;
+  writeln('Analisis dan Laporan Keuangan');
+  Garis;
+  writeln('Pengeluaran per kategori:');
+  for i := 1 to 4 do
+  begin
+    write(i, '. ', NamaKategori(i), ' : Rp ', katTotal[i], ' (anggaran Rp ', P.anggaran[i], ') ');
+    if (P.anggaran[i] > 0) and (katTotal[i] > P.anggaran[i]) then
+      writeln('[MELEBIHI]')
+    else
+      writeln('[AMAN]');
+  end;
+  Garis;
+  writeln('Total pengeluaran : Rp ', totalKeluar);
+  writeln('Kebutuhan         : Rp ', totalKebutuhan);
+  writeln('Keinginan         : Rp ', totalKeinginan);
+  if totalKeluar > 0 then
+    writeln('Porsi keinginan   : ', totalKeinginan / totalKeluar * 100 : 0 : 1, '%');
+  writeln('Kategori terbesar : ', NamaKategori(terbesar));
+  Garis;
+  writeln('Saldo akhir       : Rp ', saldoAkhir);
+  writeln('Target tabungan   : Rp ', P.target_tabungan);
+  if saldoAkhir >= P.target_tabungan then
+    writeln('Target tabungan TERCAPAI.')
+  else
+    writeln('Target tabungan BELUM tercapai, kurang Rp ', P.target_tabungan - saldoAkhir);
+  Garis;
+end;
+
+Procedure SimpanBackup(var P : data; var T : daftar; n : longint; var kunciTrx : arrayKunci);
+var
+  f : text;
+  i : longint;
+begin
+  assign(f, 'backup_smartaudit.txt');
+  rewrite(f);
+  if IOResult <> 0 then
+  begin
+    writeln('Gagal membuat file backup.');
+    exit;
+  end;
+
+  writeln(f, 'BACKUP SMARTAUDIT');
+  writeln(f, 'Nama       : ', P.nama);
+  writeln(f, 'Mulai      : ', P.tanggal, '/', P.bulan, '/', P.tahun);
+  writeln(f, 'Saldo awal : ', P.saldo_awal);
+  writeln(f, 'Pemasukan  : ', P.pemasukan);
+  writeln(f, 'Target     : ', P.target_tabungan);
+  writeln(f, 'Jumlah transaksi : ', n);
+  writeln(f, 'hari|kategori|nominal|jenis|keterangan|kunci');
+  for i := 1 to n do
+  begin
+    write(f, T[i].hari, '|', NamaKategori(T[i].kategori), '|', T[i].nominal, '|');
+    if T[i].keinginan then write(f, 'keinginan') else write(f, 'kebutuhan');
+    writeln(f, '|', T[i].keterangan, '|', kunciTrx[i]);
+  end;
+  close(f);
+
+  writeln('Backup tersimpan di file backup_smartaudit.txt');
+end;
+
 var
   D : data;
   T : daftar;
@@ -309,6 +398,8 @@ begin
     writeln('Cek 30 hari: BELUM SELESAI.');
 
   AuditDanRekonsiliasi(D, T, jumlah_transaksi, kunciRantai);
+  AnalisisDanLaporan(D, T, jumlah_transaksi); // William Winston - 261401036
+  SimpanBackup(D, T, jumlah_transaksi, kunciRantai); 
 
   writeln('Tekan Enter untuk keluar...');
   readln;
