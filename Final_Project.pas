@@ -404,5 +404,3 @@ begin
   writeln('Tekan Enter untuk keluar...');
   readln;
 end.
-
-// Lanjutkan kode globalnya disini
