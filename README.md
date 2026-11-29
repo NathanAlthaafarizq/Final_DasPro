@@ -1,8 +1,6 @@
 <div align="center">
 
-# SmartAudit
-
-**Pencatat keuangan 30 hari dengan kunci berantai dan audit di akhir periode.**
+<img src="assets/banner.png" alt="SmartAudit: pencatat keuangan 30 hari dengan kunci berantai dan audit di akhir periode" width="100%">
 
 ![Bahasa](https://img.shields.io/badge/bahasa-Free%20Pascal-1f6feb?style=for-the-badge)
 ![Tipe](https://img.shields.io/badge/tipe-aplikasi%20terminal-0f5132?style=for-the-badge)
@@ -46,29 +44,9 @@ Uang bulanan sering habis sebelum akhir bulan karena pengeluaran kecil tidak ter
 
 ## Alur program
 
-```mermaid
-flowchart TD
-    A(["Mulai"]) --> B["Setup awal<br/>profil, saldo awal, tanggal mulai"]
-    B --> C["Pemasukan dan rencana<br/>anggaran, target tabungan"]
-    C --> D["Catat transaksi harian<br/>hari, kategori, nominal, prioritas"]
-    D --> E{"Input valid?"}
-    E -- Tidak --> D
-    E -- Ya --> F["Kunci dan peringatan<br/>kunci berantai, cek anggaran"]
-    F --> G{"Hari ke-30<br/>sudah tercatat?"}
-    G -- Belum --> D
-    G -- Ya --> H["Audit dan rekonsiliasi<br/>rantai, anggaran, saldo"]
-    H --> I["Analisis dan laporan<br/>sisa uang, evaluasi"]
-    I --> J(["Selesai"])
-
-    classDef fitur fill:#0f5132,stroke:#2ea66b,color:#ffffff;
-    classDef keamanan fill:#7a2e14,stroke:#d9774a,color:#ffffff;
-    classDef ujung fill:#3a3a3a,stroke:#888888,color:#ffffff;
-    class B,C,D,I fitur;
-    class F,H keamanan;
-    class A,J ujung;
-```
-
-Kotak hijau adalah fitur pengelolaan keuangan. Kotak cokelat adalah lapisan audit.
+<div align="center">
+  <img src="assets/alur-program.png" alt="Flowchart alur program SmartAudit" width="620">
+</div>
 
 ## Cara kerja kunci berantai
 
